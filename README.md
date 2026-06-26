@@ -90,6 +90,17 @@ TEMP=1.0 TOP_K=50 MAX_TOKENS=200 bash scripts/generate.sh
 uv run pytest tests/ -v
 ```
 
+## Architecture
+
+전체 시스템 구조와 데이터 흐름은 [docs/architecture.md](docs/architecture.md) 를 참고하세요.
+
+## Architecture Decision Records
+
+프로젝트의 주요 설계 결정은 [docs/adr/](docs/adr/index.md) 에 기록되어 있습니다.
+
+- [ADR-001: Project Structure](docs/adr/001-project-structure.md)
+- [ADR-002: GPT Model Architecture](docs/adr/002-gpt-architecture.md)
+
 ### 과적합 (Overfitting)
 
 `data/sample.txt`는 약 650자로 매우 작아 학습 초반에 과적합됩니다. 더 큰 텍스트 데이터를 `data/` 디렉토리에 추가하여 학습하세요.
