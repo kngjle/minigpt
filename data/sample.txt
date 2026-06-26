@@ -1,0 +1,12 @@
+This is a small sample text for training our GPT model from scratch.
+The model will learn to predict the next character in this sequence.
+Once trained, it can generate new text that looks similar to this.
+This is fun and educational at the same time.
+We are building a character-level language model.
+Every character matters in this model.
+The attention mechanism helps the model understand context.
+Deep learning is transforming the world of natural language processing.
+Transformers have revolutionized how we process sequences.
+Self-attention is the key innovation behind modern language models.
+Large language models can write essays, code, and poetry.
+Attention is all you need.
