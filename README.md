@@ -16,7 +16,7 @@ llm/
 ├── src/
 │   └── llm/
 │       ├── config.py         # YAML → Config dataclass 로드
-│       ├── tokenizer.py      # Character-level encode/decode
+│       ├── tokenizer.py      # BPE encode/decode
 │       ├── dataset.py        # TextDataset + DataLoader
 │       ├── model.py          # GPT (MultiHeadAttention, FeedForward, TransformerBlock)
 │       ├── trainer.py        # 학습 루프 (AdamW, loss 로깅, 체크포인트 저장)
@@ -47,18 +47,18 @@ bash scripts/generate.sh
 
 ```yaml
 model:
-  vocab_size: 128
+  vocab_size: 4096
   n_embd: 256
   n_head: 4
   n_layer: 6
-  block_size: 128
+  block_size: 256
   dropout: 0.1
 
 training:
   batch_size: 64
   learning_rate: 0.001
-  max_iters: 5000
-  eval_interval: 500
+  max_iters: 10000
+  eval_interval: 1000
   eval_iters: 200
   warmup_iters: 100
 
@@ -78,7 +78,7 @@ CONFIG=config/default.yaml bash scripts/train.sh
 DATA=data/sample.txt bash scripts/train.sh
 
 # 생성 시 프롬프트 지정
-PROMPT="The meaning of" bash scripts/generate.sh
+PROMPT="안녕하세요" bash scripts/generate.sh
 
 # 생성 파라미터 변경
 TEMP=1.0 TOP_K=50 MAX_TOKENS=200 bash scripts/generate.sh
@@ -94,13 +94,8 @@ uv run pytest tests/ -v
 
 전체 시스템 구조와 데이터 흐름은 [docs/architecture.md](docs/architecture.md) 를 참고하세요.
 
-## Architecture Decision Records
+주요 설계 결정은 [Architecture Decision Records](docs/adr/index.md) 에 기록되어 있습니다.
 
-프로젝트의 주요 설계 결정은 [docs/adr/](docs/adr/index.md) 에 기록되어 있습니다.
+### Overfitting
 
-- [ADR-001: Project Structure](docs/adr/001-project-structure.md)
-- [ADR-002: GPT Model Architecture](docs/adr/002-gpt-architecture.md)
-
-### 과적합 (Overfitting)
-
-`data/sample.txt`는 약 650자로 매우 작아 학습 초반에 과적합됩니다. 더 큰 텍스트 데이터를 `data/` 디렉토리에 추가하여 학습하세요.
+`data/sample.txt`는 코드 검증용으로 작은 데이터셋입니다. 학습 초반에 과적합되므로, 실제 학습은 충분히 큰 한국어 텍스트 데이터를 사용하세요.

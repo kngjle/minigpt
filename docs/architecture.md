@@ -1,6 +1,6 @@
 # Architecture
 
-PyTorch 기반 character-level GPT 학습/생성 시스템.
+PyTorch 기반 BPE 기반 GPT 학습/생성 시스템.
 
 ## Module Dependency
 
@@ -29,7 +29,7 @@ config/default.yaml
 
 | 모듈 | 의존 | 용도 |
 |------|------|------|
-| `tokenizer.py` | (없음) | 독립적, 문자 ↔ ID 변환 |
+| `tokenizer.py` | tokenizers | BPE encode/decode |
 | `dataset.py` | (없음) | 독립적, 텍스트 → 학습 쌍 |
 | `config.py` | PyYAML | `default.yaml` → Config dataclass |
 | `model.py` | tokenizer | generate()에서 encode/decode |
@@ -44,7 +44,7 @@ config/default.yaml
 data/sample.txt
     │
     ▼
-Tokenizer.encode()              문자 → 정수 ID 리스트
+Tokenizer.encode()             BPE → 정수 ID 리스트
     │
     ▼
 TextDataset                     (input[t], target[t+1]) 쌍 생성
@@ -94,7 +94,7 @@ Tokenizer.decode()              정수 ID → 문자열
 | Class | File | Role |
 |-------|------|------|
 | `Config` | config.py | YAML → dataclass 변환, model/training/generate 설정 보관 |
-| `Tokenizer` | tokenizer.py | 문자 기반 encode(string→IDs) / decode(IDs→string) |
+| `Tokenizer` | tokenizer.py | BPE 기반 encode(string→IDs) / decode(IDs→string) |
 | `TextDataset` | dataset.py | 토큰 리스트를 (input, target) 시퀀스 쌍으로 변환 |
 | `GPT` | model.py | Decoder-only Transformer, 전체 모델 |
 | `TransformerBlock` | model.py | LayerNorm → Attention → LayerNorm → FFN |
@@ -110,11 +110,11 @@ Tokenizer.decode()              정수 ID → 문자열
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| `vocab_size` | 128 | 단어 집합 크기 (데이터에 따라 실제 사용된 크기로 오버라이드) |
+| `vocab_size` | 4096 | BPE 최대 어휘 크기 (데이터에 따라 실제 크기는 자동 결정) |
 | `n_embd` | 256 | 임베딩 차원 |
 | `n_head` | 4 | 어텐션 헤드 수 |
 | `n_layer` | 6 | Transformer block 수 |
-| `block_size` | 128 | 최대 컨텍스트 길이 |
+| `block_size` | 256 | 최대 컨텍스트 길이 (BPE 토큰 기준) |
 | `dropout` | 0.1 | 드롭아웃 비율 |
 
 ### training
@@ -123,8 +123,8 @@ Tokenizer.decode()              정수 ID → 문자열
 |-------|---------|-------------|
 | `batch_size` | 64 | 배치 크기 |
 | `learning_rate` | 0.001 | AdamW 학습률 |
-| `max_iters` | 5000 | 총 학습 스텝 수 |
-| `eval_interval` | 500 | 평가 및 체크포인트 저장 주기 |
+| `max_iters` | 10000 | 총 학습 스텝 수 |
+| `eval_interval` | 1000 | 평가 및 체크포인트 저장 주기 |
 | `eval_iters` | 200 | 평가 시 사용할 배치 수 |
 | `warmup_iters` | 100 | 웜업 스텝 수 (현재 미사용) |
 
@@ -143,9 +143,9 @@ Tokenizer.decode()              정수 ID → 문자열
 | Key | Type | Description |
 |-----|------|-------------|
 | `model_state_dict` | dict | GPT 모델 가중치 |
-| `tokenizer_stoi` | dict | 문자→ID 매핑 |
-| `tokenizer_itos` | dict | ID→문자 매핑 |
+| `tokenizer` | str | BPE tokenizer JSON 직렬화 문자열 |
 | `config` | Config | 학습에 사용된 설정 |
+| `block_size` | int | 학습에 사용된 실제 block_size |
 | `step` | int | 저장 시점의 스텝 |
 | `val_loss` | float | 저장 시점의 validation loss |
 
@@ -154,13 +154,13 @@ Tokenizer.decode()              정수 ID → 문자열
 ```
 src/llm/
 ├── config.py        185 B      YAML → Config dataclass
-├── tokenizer.py     494 B      Character-level encode/decode
+├── tokenizer.py     1.1 KB     BPE encode/decode
 ├── dataset.py       618 B      TextDataset + create_dataloader
 ├── model.py         4.0 KB     GPT (Attention, FFN, TransformerBlock)
-├── trainer.py       3.6 KB     학습 루프 (AdamW, 평가, 체크포인트)
-└── generate.py      2.0 KB     체크포인트 로드 + 텍스트 생성
+├── trainer.py       3.8 KB     학습 루프 (AdamW, 평가, 체크포인트)
+└── generate.py      2.1 KB     체크포인트 로드 + 텍스트 생성
 
 tests/
-├── test_tokenizer.py     698 B    5 tests
+├── test_tokenizer.py     984 B    6 tests
 └── test_model.py         862 B    4 tests
 ```
