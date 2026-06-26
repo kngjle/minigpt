@@ -10,22 +10,18 @@ from llm.tokenizer import Tokenizer
 def load_checkpoint(checkpoint_path: str, device: torch.device) -> tuple[GPT, Tokenizer, Config]:
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
 
-    stoi = checkpoint["tokenizer_stoi"]
-    itos = checkpoint["tokenizer_itos"]
     tokenizer = Tokenizer()
-    tokenizer.stoi = stoi
-    tokenizer.itos = itos
-    for char, idx in stoi.items():
-        tokenizer.itos[idx] = char
+    tokenizer.deserialize(checkpoint["tokenizer"])
 
     cfg = checkpoint.get("config", Config())
 
+    block_size = checkpoint.get("block_size", cfg.model.block_size)
     model = GPT(
-        vocab_size=len(stoi),
+        vocab_size=tokenizer.vocab_size,
         n_embd=cfg.model.n_embd,
         n_head=cfg.model.n_head,
         n_layer=cfg.model.n_layer,
-        block_size=cfg.model.block_size,
+        block_size=block_size,
         dropout=0.0,
     ).to(device)
 

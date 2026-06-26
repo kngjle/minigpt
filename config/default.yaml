@@ -1,16 +1,16 @@
 model:
-  vocab_size: 128
+  vocab_size: 4096
   n_embd: 256
   n_head: 4
   n_layer: 6
-  block_size: 128
+  block_size: 256
   dropout: 0.1
 
 training:
   batch_size: 64
   learning_rate: 0.001
-  max_iters: 5000
-  eval_interval: 500
+  max_iters: 10000
+  eval_interval: 1000
   eval_iters: 200
   warmup_iters: 100
 

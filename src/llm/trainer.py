@@ -57,26 +57,37 @@ class Trainer:
         out_path = Path(out_dir)
         out_path.mkdir(parents=True, exist_ok=True)
 
-        tokenizer = Tokenizer(text)
+        tokenizer = Tokenizer(text, vocab_size=cfg.model.vocab_size)
         tokens = tokenizer.encode(text)
-
-        min_len = cfg.model.block_size + 1
         n = len(tokens)
-        if n < 2 * min_len:
-            raise ValueError(
-                f"Text too short: need at least {2 * min_len} chars, got {n}. "
-                "Use a longer text or reduce model.block_size."
+
+        block_size = min(cfg.model.block_size, max(8, n - 2))
+        if block_size < cfg.model.block_size:
+            print(
+                f"Warning: data too small ({n} tokens), using block_size={block_size} "
+                f"instead of configured {cfg.model.block_size}"
             )
 
-        split = int(0.9 * n)
-        train_tokens = tokens[:split]
-        val_tokens = tokens[split:]
+        min_len = block_size + 1
+        if n < min_len:
+            raise ValueError(
+                f"Need at least {min_len} tokens for block_size={block_size}, got {n}"
+            )
+
+        if n < 2 * min_len:
+            print(f"Warning: limited data ({n} tokens), skipping validation split")
+            train_tokens = tokens[:min_len]
+            val_tokens = tokens[min_len:]
+        else:
+            split = int(0.9 * n)
+            train_tokens = tokens[:split]
+            val_tokens = tokens[split:]
 
         train_loader = create_dataloader(
-            train_tokens, cfg.model.block_size, cfg.training.batch_size, shuffle=True
+            train_tokens, block_size, cfg.training.batch_size, shuffle=True
         )
         val_loader = create_dataloader(
-            val_tokens, cfg.model.block_size, cfg.training.batch_size, shuffle=False
+            val_tokens, block_size, cfg.training.batch_size, shuffle=False
         )
 
         model = GPT(
@@ -84,20 +95,22 @@ class Trainer:
             n_embd=cfg.model.n_embd,
             n_head=cfg.model.n_head,
             n_layer=cfg.model.n_layer,
-            block_size=cfg.model.block_size,
+            block_size=block_size,
             dropout=cfg.model.dropout,
         ).to(device)
 
         print(f"Model parameters: {count_params(model):,}")
         print(f"Vocab size: {tokenizer.vocab_size}")
+        print(f"Block size: {block_size}")
         print(f"Device: {device}")
 
         optimizer = optim.AdamW(model.parameters(), lr=cfg.training.learning_rate)
 
         for step in range(cfg.training.max_iters):
             if step % cfg.training.eval_interval == 0 or step == cfg.training.max_iters - 1:
+                eval_iters = min(cfg.training.eval_iters, len(train_loader), len(val_loader) or 1)
                 losses = estimate_loss(
-                    model, train_loader, val_loader, cfg.training.eval_iters, device
+                    model, train_loader, val_loader, eval_iters, device
                 )
                 print(
                     f"step {step:5d} | train loss {losses['train']:.4f} | val loss {losses['val']:.4f}"
@@ -106,14 +119,17 @@ class Trainer:
                 checkpoint = {
                     "model_state_dict": model.state_dict(),
                     "config": cfg,
-                    "tokenizer_stoi": tokenizer.stoi,
-                    "tokenizer_itos": tokenizer.itos,
+                    "block_size": block_size,
+                    "tokenizer": tokenizer.serialize(),
                     "step": step,
                     "val_loss": losses["val"],
                 }
                 torch.save(checkpoint, out_path / "best.pt")
 
-            x, y = next(iter(train_loader))
+            batch = next(iter(train_loader))
+            if batch is None:
+                continue
+            x, y = batch
             x, y = x.to(device), y.to(device)
 
             optimizer.zero_grad()

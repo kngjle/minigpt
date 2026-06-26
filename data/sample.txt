@@ -1,12 +1,16 @@
-This is a small sample text for training our GPT model from scratch.
-The model will learn to predict the next character in this sequence.
-Once trained, it can generate new text that looks similar to this.
-This is fun and educational at the same time.
-We are building a character-level language model.
-Every character matters in this model.
-The attention mechanism helps the model understand context.
-Deep learning is transforming the world of natural language processing.
-Transformers have revolutionized how we process sequences.
-Self-attention is the key innovation behind modern language models.
-Large language models can write essays, code, and poetry.
-Attention is all you need.
+안녕하세요. 이것은 한국어 GPT 모델 학습을 위한 샘플 텍스트입니다.
+인공지능 기술이 날로 발전하고 있습니다. 자연어 처리는 컴퓨터가 인간의 언어를 이해하고 생성하는 기술입니다.
+트랜스포머 구조는 딥러닝 언어 모델의 핵심입니다. 한국어는 영어와 다른 문법 구조를 가지고 있습니다.
+조사와 어미가 발달한 한국어는 언어 모델에게 흥미로운 도전 과제입니다.
+기계 학습을 통해 컴퓨터는 데이터에서 패턴을 학습합니다.
+딥러닝은 여러 층의 신경망을 사용하는 기계 학습 방법입니다.
+자연어 이해는 질문 응답, 감정 분석, 기계 번역 등 다양한 분야에 활용됩니다.
+인공 신경망은 생물학적 신경망에서 영감을 받은 계산 모델입니다.
+딥러닝 모델은 대량의 데이터에서 복잡한 패턴을 학습할 수 있습니다.
+자연어 생성은 모델이 주어진 문맥에 맞는 텍스트를 만들어내는 작업입니다.
+언어 모델은 다음에 올 단어나 문자를 예측하도록 학습됩니다.
+충분한 데이터와 적절한 모델 구조가 좋은 성능의 핵심입니다.
+어텐션 메커니즘은 모델이 입력 시퀀스의 중요한 부분에 집중할 수 있게 해줍니다.
+셀프 어텐션은 각 토큰이 다른 모든 토큰과의 관계를 학습하는 방식입니다.
+GPT는 디코더 전용 트랜스포머 구조를 사용하는 언어 모델입니다.
+생성 시에는 온도와 탑-k 샘플링을 사용하여 다양성을 조절합니다.

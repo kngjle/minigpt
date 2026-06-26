@@ -8,7 +8,7 @@ class TextDataset(Dataset):
         self.block_size = block_size
 
     def __len__(self) -> int:
-        return len(self.tokens) - self.block_size
+        return max(0, len(self.tokens) - self.block_size)
 
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
         x = self.tokens[idx : idx + self.block_size]
