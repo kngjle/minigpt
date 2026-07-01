@@ -1,4 +1,3 @@
-import time
 from pathlib import Path
 
 import torch
@@ -51,6 +50,7 @@ class Trainer:
         self,
         text: str,
         out_dir: str = "outputs/checkpoints",
+        resume_from: str | None = None,
     ):
         cfg = self.config
         device = self.device
@@ -106,7 +106,26 @@ class Trainer:
 
         optimizer = optim.AdamW(model.parameters(), lr=cfg.training.learning_rate)
 
-        for step in range(cfg.training.max_iters):
+        start_step = -1
+        if resume_from is not None:
+            ckpt_path = Path(resume_from)
+            if not ckpt_path.exists():
+                raise FileNotFoundError(f"Checkpoint not found: {ckpt_path}")
+            checkpoint = torch.load(ckpt_path, map_location=device)
+            model.load_state_dict(checkpoint["model_state_dict"])
+            optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+            start_step = checkpoint["step"]
+            print(f"Resumed from {ckpt_path} (step {start_step})")
+        else:
+            ckpt_path = out_path / "best.pt"
+            if ckpt_path.exists():
+                checkpoint = torch.load(ckpt_path, map_location=device)
+                model.load_state_dict(checkpoint["model_state_dict"])
+                optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+                start_step = checkpoint["step"]
+                print(f"Auto-resumed from {ckpt_path} (step {start_step})")
+
+        for step in range(start_step + 1, cfg.training.max_iters):
             if step % cfg.training.eval_interval == 0 or step == cfg.training.max_iters - 1:
                 eval_iters = min(cfg.training.eval_iters, len(train_loader), len(val_loader) or 1)
                 losses = estimate_loss(
@@ -118,6 +137,7 @@ class Trainer:
 
                 checkpoint = {
                     "model_state_dict": model.state_dict(),
+                    "optimizer_state_dict": optimizer.state_dict(),
                     "config": cfg,
                     "block_size": block_size,
                     "tokenizer": tokenizer.serialize(),
