@@ -11,18 +11,19 @@ config/default.yaml
     config.py ◄────────────────────────────┐
         │                                  │
         ▼                                  │
-   ┌─ trainer.py ────► model.py ◄─────── generate.py
-   │      │                ▲                  │
-   │      ▼                │                  │
-   │  dataset.py       tokenizer.py ◄─────────┘
-   │      │
-   │      ▼
-   │  TextDataset
-   │      │
-   │      ▼
-   │  DataLoader
-   │
-   └─────► outputs/checkpoints/best.pt
+    ┌─ trainer.py ────► model.py ◄─────── generate.py
+    │      │                ▲                  │
+    │      ▼                │                  │
+    │  dataset.py       tokenizer.py ◄─────────┘
+    │      │
+    │      ▼
+    │  TextDataset
+    │      │
+    │      ▼
+    │  DataLoader
+    │      │
+    │      ▼
+    │  torch.load ◄── best.pt ──► torch.save
 ```
 
 ### 의존성 방향
@@ -53,6 +54,9 @@ TextDataset                     (input[t], target[t+1]) 쌍 생성
 DataLoader                      배치 단위로 묶음
     │
     ▼
+torch.load() ← best.pt         체크포인트 로드 (resume)
+    │
+    ▼
 GPT.forward(x, targets)         logits + cross-entropy loss
     │
     ▼
@@ -74,7 +78,7 @@ torch.save() → best.pt          체크포인트 저장
 outputs/checkpoints/best.pt
     │
     ▼
-load_checkpoint()               GPT + Tokenizer + Config 복원
+load_checkpoint()               GPT + Tokenizer 복원
     │
     ▼
 GPT.generate(idx, max_new, temp, top_k)
@@ -100,7 +104,7 @@ Tokenizer.decode()              정수 ID → 문자열
 | `TransformerBlock` | model.py | LayerNorm → Attention → LayerNorm → FFN |
 | `MultiHeadAttention` | model.py | Masked scaled dot-product self-attention |
 | `FeedForward` | model.py | Linear(4×) → GELU → Linear(÷4) |
-| `Trainer` | trainer.py | 학습 루프: loss 계산, backward, optimizer, 평가, 체크포인트 |
+| `Trainer` | trainer.py | 학습 루프: loss 계산, backward, optimizer, 평가, 체크포인트 저장/로드 |
 
 ## Configuration
 
@@ -143,9 +147,8 @@ Tokenizer.decode()              정수 ID → 문자열
 | Key | Type | Description |
 |-----|------|-------------|
 | `model_state_dict` | dict | GPT 모델 가중치 |
+| `optimizer_state_dict` | dict | AdamW 옵티마이저 상태 (모멘텀, 적응형 학습률) |
 | `tokenizer` | str | BPE tokenizer JSON 직렬화 문자열 |
-| `config` | Config | 학습에 사용된 설정 |
-| `block_size` | int | 학습에 사용된 실제 block_size |
 | `step` | int | 저장 시점의 스텝 |
 | `val_loss` | float | 저장 시점의 validation loss |
 
@@ -153,14 +156,14 @@ Tokenizer.decode()              정수 ID → 문자열
 
 ```
 src/llm/
-├── config.py        185 B      YAML → Config dataclass
-├── tokenizer.py     1.1 KB     BPE encode/decode
-├── dataset.py       618 B      TextDataset + create_dataloader
-├── model.py         4.0 KB     GPT (Attention, FFN, TransformerBlock)
-├── trainer.py       3.8 KB     학습 루프 (AdamW, 평가, 체크포인트)
-└── generate.py      2.1 KB     체크포인트 로드 + 텍스트 생성
+├── config.py               YAML → Config dataclass
+├── tokenizer.py            BPE encode/decode
+├── dataset.py              TextDataset + create_dataloader
+├── model.py                GPT (Attention, FFN, TransformerBlock)
+├── trainer.py              학습 루프 (AdamW, 평가, 체크포인트, resume)
+└── generate.py             체크포인트 로드 + 텍스트 생성
 
 tests/
-├── test_tokenizer.py     984 B    6 tests
-└── test_model.py         862 B    4 tests
+├── test_tokenizer.py       6 tests
+└── test_model.py           4 tests
 ```

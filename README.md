@@ -19,13 +19,13 @@ llm/
 │       ├── tokenizer.py      # BPE encode/decode
 │       ├── dataset.py        # TextDataset + DataLoader
 │       ├── model.py          # GPT (MultiHeadAttention, FeedForward, TransformerBlock)
-│       ├── trainer.py        # 학습 루프 (AdamW, loss 로깅, 체크포인트 저장)
+│       ├── trainer.py        # 학습 루프 (AdamW, loss 로깅, 체크포인트 저장/로드)
 │       └── generate.py       # 텍스트 생성 (temperature, top-k sampling)
 ├── tests/
 │   ├── test_tokenizer.py     # 토크나이저 단위 테스트
 │   └── test_model.py         # 모델 단위 테스트
 ├── outputs/
-│   └── checkpoints/          # 학습된 모델 가중치 저장
+│   └── checkpoints/          # 학습 체크포인트 (저장/자동 재개)
 ├── pyproject.toml
 ├── .python-version
 └── .gitignore
@@ -34,7 +34,7 @@ llm/
 ## Quick Start
 
 ```bash
-# 학습
+# 학습 (best.pt 있으면 자동 재개)
 bash scripts/train.sh
 
 # 생성 (학습 완료 후)
