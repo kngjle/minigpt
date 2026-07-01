@@ -7,27 +7,26 @@ from llm.model import GPT
 from llm.tokenizer import Tokenizer
 
 
-def load_checkpoint(checkpoint_path: str, device: torch.device) -> tuple[GPT, Tokenizer, Config]:
-    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+def load_checkpoint(checkpoint_path: str, device: torch.device) -> tuple[GPT, Tokenizer]:
+    checkpoint = torch.load(checkpoint_path, map_location=device)
 
     tokenizer = Tokenizer()
     tokenizer.deserialize(checkpoint["tokenizer"])
 
-    cfg = checkpoint.get("config", Config())
+    cfg = Config.from_yaml("config/default.yaml")
 
-    block_size = checkpoint.get("block_size", cfg.model.block_size)
     model = GPT(
         vocab_size=tokenizer.vocab_size,
         n_embd=cfg.model.n_embd,
         n_head=cfg.model.n_head,
         n_layer=cfg.model.n_layer,
-        block_size=block_size,
+        block_size=cfg.model.block_size,
         dropout=0.0,
     ).to(device)
 
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
-    return model, tokenizer, cfg
+    return model, tokenizer
 
 
 def generate(
@@ -68,7 +67,7 @@ def main():
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model, tokenizer, _ = load_checkpoint(args.checkpoint, device)
+    model, tokenizer = load_checkpoint(args.checkpoint, device)
 
     result = generate(
         model,

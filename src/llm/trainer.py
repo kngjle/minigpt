@@ -134,8 +134,6 @@ class Trainer:
                 checkpoint = {
                     "model_state_dict": model.state_dict(),
                     "optimizer_state_dict": optimizer.state_dict(),
-                    "config": cfg,
-                    "block_size": block_size,
                     "tokenizer": tokenizer.serialize(),
                     "step": step,
                     "val_loss": losses["val"],
