@@ -111,19 +111,15 @@ class Trainer:
             ckpt_path = Path(resume_from)
             if not ckpt_path.exists():
                 raise FileNotFoundError(f"Checkpoint not found: {ckpt_path}")
+        else:
+            ckpt_path = out_path / "best.pt"
+
+        if ckpt_path.exists():
             checkpoint = torch.load(ckpt_path, map_location=device)
             model.load_state_dict(checkpoint["model_state_dict"])
             optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
             start_step = checkpoint["step"]
             print(f"Resumed from {ckpt_path} (step {start_step})")
-        else:
-            ckpt_path = out_path / "best.pt"
-            if ckpt_path.exists():
-                checkpoint = torch.load(ckpt_path, map_location=device)
-                model.load_state_dict(checkpoint["model_state_dict"])
-                optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
-                start_step = checkpoint["step"]
-                print(f"Auto-resumed from {ckpt_path} (step {start_step})")
 
         for step in range(start_step + 1, cfg.training.max_iters):
             if step % cfg.training.eval_interval == 0 or step == cfg.training.max_iters - 1:
