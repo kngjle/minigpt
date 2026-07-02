@@ -8,7 +8,7 @@ TEMP=${TEMP:-0.8}
 TOP_K=${TOP_K:-40}
 MAX_TOKENS=${MAX_TOKENS:-500}
 
-uv run python -m llm.generate \
+uv run python -m minigpt.generate \
     --checkpoint "$CHECKPOINT" \
     --prompt "$PROMPT" \
     --temperature "$TEMP" \

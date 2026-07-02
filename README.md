@@ -1,11 +1,11 @@
-# LLM
+# minigpt
 
 A small GPT (decoder-only Transformer) implementation from scratch with PyTorch for educational purposes.
 
 ## Directory Structure
 
 ```
-llm/
+minigpt/
 ├── config/
 │   └── default.yaml          # 하이퍼파라미터 (YAML)
 ├── data/
@@ -14,7 +14,7 @@ llm/
 │   ├── train.sh              # 학습 실행
 │   └── generate.sh           # 텍스트 생성 실행
 ├── src/
-│   └── llm/
+│   └── minigpt/
 │       ├── config.py         # YAML → Config dataclass 로드
 │       ├── tokenizer.py      # BPE encode/decode
 │       ├── dataset.py        # TextDataset + DataLoader

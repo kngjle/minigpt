@@ -2,9 +2,9 @@ from pathlib import Path
 
 import torch
 
-from llm.config import Config
-from llm.model import GPT
-from llm.tokenizer import Tokenizer
+from minigpt.config import Config
+from minigpt.model import GPT
+from minigpt.tokenizer import Tokenizer
 
 
 def load_checkpoint(checkpoint_path: str, device: torch.device) -> tuple[GPT, Tokenizer]:

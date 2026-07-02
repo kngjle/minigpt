@@ -6,8 +6,8 @@ CONFIG=${CONFIG:-config/default.yaml}
 DATA=${DATA:-data/sample.txt}
 
 uv run python -c "
-from llm.config import Config
-from llm.trainer import Trainer
+from minigpt.config import Config
+from minigpt.trainer import Trainer
 
 cfg = Config.from_yaml('$CONFIG')
 with open('$DATA') as f:

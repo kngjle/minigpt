@@ -1,4 +1,4 @@
-from llm.tokenizer import Tokenizer
+from minigpt.tokenizer import Tokenizer
 
 
 def test_fit_and_vocab():

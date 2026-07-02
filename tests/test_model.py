@@ -1,6 +1,6 @@
 import torch
 
-from llm.model import GPT
+from minigpt.model import GPT
 
 
 def test_gpt_forward():

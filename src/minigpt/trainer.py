@@ -3,10 +3,10 @@ from pathlib import Path
 import torch
 from torch import optim
 
-from llm.config import Config
-from llm.dataset import create_dataloader
-from llm.model import GPT
-from llm.tokenizer import Tokenizer
+from minigpt.config import Config
+from minigpt.dataset import create_dataloader
+from minigpt.model import GPT
+from minigpt.tokenizer import Tokenizer
 
 
 def count_params(model: torch.nn.Module) -> int:

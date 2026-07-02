@@ -155,7 +155,7 @@ Tokenizer.decode()              정수 ID → 문자열
 ## Files
 
 ```
-src/llm/
+src/minigpt/
 ├── config.py               YAML → Config dataclass
 ├── tokenizer.py            BPE encode/decode
 ├── dataset.py              TextDataset + create_dataloader
