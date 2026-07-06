@@ -1,7 +1,9 @@
+import math
 from pathlib import Path
 
 import torch
 from torch import optim
+from torch.utils.tensorboard import SummaryWriter
 
 from minigpt.config import Config
 from minigpt.dataset import create_dataloader
@@ -56,6 +58,9 @@ class Trainer:
         device = self.device
         out_path = Path(out_dir)
         out_path.mkdir(parents=True, exist_ok=True)
+        log_dir = out_path.parent / "tensorboard"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        writer = SummaryWriter(log_dir=str(log_dir))
 
         tokenizer = Tokenizer(text, vocab_size=cfg.model.vocab_size)
         tokens = tokenizer.encode(text)
@@ -130,6 +135,9 @@ class Trainer:
                 print(
                     f"step {step:5d} | train loss {losses['train']:.4f} | val loss {losses['val']:.4f}"
                 )
+                writer.add_scalar("train/loss", losses["train"], step)
+                writer.add_scalar("val/loss", losses["val"], step)
+                writer.add_scalar("val/perplexity", math.exp(losses["val"]), step)
 
                 checkpoint = {
                     "model_state_dict": model.state_dict(),
@@ -149,7 +157,15 @@ class Trainer:
             optimizer.zero_grad()
             _, loss = model(x, y)
             loss.backward()
+
+            total_norm = 0.0
+            for p in model.parameters():
+                if p.grad is not None:
+                    total_norm += p.grad.norm().item() ** 2
+            writer.add_scalar("params/grad_norm", total_norm ** 0.5, step)
+
             optimizer.step()
 
         print("Training complete!")
+        writer.close()
         return model, tokenizer

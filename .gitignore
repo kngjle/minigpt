@@ -3,6 +3,7 @@ __pycache__/
 *.egg-info/
 .venv/
 outputs/checkpoints/
+outputs/tensorboard/
 data/
 !data/sample.txt
 .DS_Store
