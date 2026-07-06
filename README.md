@@ -19,13 +19,14 @@ minigpt/
 │       ├── tokenizer.py      # BPE encode/decode
 │       ├── dataset.py        # TextDataset + DataLoader
 │       ├── model.py          # GPT (MultiHeadAttention, FeedForward, TransformerBlock)
-│       ├── trainer.py        # 학습 루프 (AdamW, loss 로깅, 체크포인트 저장/로드)
+│       ├── trainer.py        # 학습 루프 (AdamW, TensorBoard 로깅, 체크포인트 저장/로드)
 │       └── generate.py       # 텍스트 생성 (temperature, top-k sampling)
 ├── tests/
 │   ├── test_tokenizer.py     # 토크나이저 단위 테스트
 │   └── test_model.py         # 모델 단위 테스트
 ├── outputs/
-│   └── checkpoints/          # 학습 체크포인트 (저장/자동 재개)
+│   ├── checkpoints/          # 학습 체크포인트 (저장/자동 재개)
+│   └── tensorboard/          # TensorBoard 이벤트 파일 (학습 시각화)
 ├── pyproject.toml
 ├── .python-version
 └── .gitignore
@@ -83,6 +84,28 @@ PROMPT="안녕하세요" bash scripts/generate.sh
 # 생성 파라미터 변경
 TEMP=1.0 TOP_K=50 MAX_TOKENS=200 bash scripts/generate.sh
 ```
+
+## Monitoring
+
+학습 중 메트릭을 실시간으로 확인하려면 TensorBoard를 사용합니다.
+
+```bash
+# 설치 (최초 1회)
+uv add tensorboard
+
+# 실행
+uv run tensorboard --logdir outputs/tensorboard
+# → http://localhost:6006
+```
+
+기록되는 메트릭:
+
+| 항목 | 설명 |
+|------|------|
+| `train/loss` | 학습 loss |
+| `val/loss` | 검증 loss |
+| `val/perplexity` | `exp(val_loss)`, 언어 모델 성능 지표 |
+| `params/grad_norm` | gradient norm, 학습 안정성 확인 |
 
 ## Testing
 

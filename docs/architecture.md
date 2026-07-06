@@ -24,6 +24,8 @@ config/default.yaml
     │      │
     │      ▼
     │  torch.load ◄── best.pt ──► torch.save
+    │
+    └──► SummaryWriter ──► outputs/tensorboard/
 ```
 
 ### 의존성 방향
@@ -104,7 +106,7 @@ Tokenizer.decode()              정수 ID → 문자열
 | `TransformerBlock` | model.py | LayerNorm → Attention → LayerNorm → FFN |
 | `MultiHeadAttention` | model.py | Masked scaled dot-product self-attention |
 | `FeedForward` | model.py | Linear(4×) → GELU → Linear(÷4) |
-| `Trainer` | trainer.py | 학습 루프: loss 계산, backward, optimizer, 평가, 체크포인트 저장/로드 |
+| `Trainer` | trainer.py | 학습 루프: loss 계산, backward, optimizer, 평가, 체크포인트 저장/로드, TensorBoard 로깅 |
 
 ## Configuration
 
@@ -152,6 +154,14 @@ Tokenizer.decode()              정수 ID → 문자열
 | `step` | int | 저장 시점의 스텝 |
 | `val_loss` | float | 저장 시점의 validation loss |
 
+### TensorBoard 로그 (`outputs/tensorboard/`)
+
+TensorBoard event 파일이 저장됩니다. 실시간으로 loss, perplexity, gradient norm을 그래프로 확인할 수 있습니다.
+
+```bash
+tensorboard --logdir outputs/tensorboard
+```
+
 ## Files
 
 ```
@@ -160,7 +170,7 @@ src/minigpt/
 ├── tokenizer.py            BPE encode/decode
 ├── dataset.py              TextDataset + create_dataloader
 ├── model.py                GPT (Attention, FFN, TransformerBlock)
-├── trainer.py              학습 루프 (AdamW, 평가, 체크포인트, resume)
+├── trainer.py              학습 루프 (AdamW, 평가, 체크포인트, resume, TensorBoard 로깅)
 └── generate.py             체크포인트 로드 + 텍스트 생성
 
 tests/
